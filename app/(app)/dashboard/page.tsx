@@ -1,3 +1,5 @@
+import { LogoutButton } from '@/components/auth/logout-button'
+
 export default function DashboardPage() {
   return (
     <section className="space-y-6 py-8">
@@ -7,7 +9,7 @@ export default function DashboardPage() {
           You&apos;re signed in. This is a protected route.
         </p>
       </div>
-      {/* Logout button arrives in Task 17 */}
+      <LogoutButton />
     </section>
   )
 }
