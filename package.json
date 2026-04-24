@@ -1,0 +1,20 @@
+{
+  "name": "scaffold",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Next.js 16 + Supabase scaffold — pristine starting point",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "db:types": "supabase gen types typescript --linked > lib/types/database.ts"
+  },
+  "packageManager": "pnpm@9"
+}

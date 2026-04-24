@@ -1,2 +1,34 @@
+# OS
 .DS_Store
+
+# Claude local state (user-specific)
 .claude/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Build / test output
+coverage/
+dist/
+*.tsbuildinfo
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor (kept for now; we check in .vscode/ deliberately)
+.idea/
+*.swp
