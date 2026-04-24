@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema'
 import { z } from 'zod'
@@ -28,6 +28,7 @@ type FormValues = z.infer<typeof schema>
 
 export function SignupForm() {
   const [submitted, setSubmitted] = useState(false)
+  const successRef = useRef<HTMLParagraphElement>(null)
 
   const form = useForm<FormValues>({
     resolver: standardSchemaResolver(schema),
@@ -36,10 +37,14 @@ export function SignupForm() {
 
   const { isSubmitting } = form.formState
 
+  useEffect(() => {
+    if (submitted) successRef.current?.focus()
+  }, [submitted])
+
   async function onSubmit(values: FormValues) {
     try {
       const supabase = createClient()
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         ...values,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
@@ -47,6 +52,13 @@ export function SignupForm() {
       })
       if (error) {
         toast.error(error.message)
+        return
+      }
+      // Supabase returns { user: null, error: null } when the email is already
+      // registered and confirmed — no confirmation email is sent. Treat as an error
+      // so the user isn't left waiting for a mail that will never arrive.
+      if (!data.user) {
+        toast.error('An account with this email already exists. Try logging in.')
         return
       }
       setSubmitted(true)
@@ -57,7 +69,12 @@ export function SignupForm() {
 
   if (submitted) {
     return (
-      <p className="text-muted-foreground text-sm">
+      <p
+        ref={successRef}
+        tabIndex={-1}
+        role="status"
+        className="text-muted-foreground text-sm outline-none"
+      >
         Check your email for a confirmation link to finish signing up.
       </p>
     )
@@ -65,7 +82,7 @@ export function SignupForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
         <fieldset disabled={isSubmitting} className="space-y-4">
           <FormField
             control={form.control}
