@@ -16,5 +16,16 @@
     "test:ui": "vitest --ui",
     "db:types": "supabase gen types typescript --linked > lib/types/database.ts"
   },
-  "packageManager": "pnpm@9.15.9"
+  "packageManager": "pnpm@9.15.9",
+  "dependencies": {
+    "next": "16.2.4",
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "typescript": "6.0.3"
+  }
 }
