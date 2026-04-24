@@ -31,10 +31,10 @@ describe('env', () => {
     await expect(import('@/lib/env')).rejects.toThrow(/NEXT_PUBLIC_SUPABASE_URL/)
   })
 
-  it('throws on malformed URL', async () => {
+  it('throws on malformed URL, naming the offending field', async () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'not-a-url'
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'x'
 
-    await expect(import('@/lib/env')).rejects.toThrow()
+    await expect(import('@/lib/env')).rejects.toThrow(/NEXT_PUBLIC_SUPABASE_URL/)
   })
 })
