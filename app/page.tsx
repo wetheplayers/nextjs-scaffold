@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 
 export default function HomePage() {
   return (
@@ -14,12 +14,12 @@ export default function HomePage() {
         </p>
       </div>
       <div className="flex gap-3">
-        <Button nativeButton={false} render={<Link href="/login">Log in</Link>} />
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={<Link href="/signup">Sign up</Link>}
-        />
+        <Link href="/login" className={buttonVariants()}>
+          Log in
+        </Link>
+        <Link href="/signup" className={buttonVariants({ variant: 'outline' })}>
+          Sign up
+        </Link>
       </div>
     </main>
   )
