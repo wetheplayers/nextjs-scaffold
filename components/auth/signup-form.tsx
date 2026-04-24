@@ -1,0 +1,104 @@
+'use client'
+
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { standardSchemaResolver } from '@hookform/resolvers/standard-schema'
+import { z } from 'zod'
+import { toast } from 'sonner'
+
+import { createClient } from '@/lib/supabase/client'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+
+const schema = z.object({
+  email: z.string().email('Enter a valid email'),
+  password: z.string().min(8, 'At least 8 characters'),
+})
+
+type FormValues = z.infer<typeof schema>
+
+export function SignupForm() {
+  const [submitted, setSubmitted] = useState(false)
+
+  const form = useForm<FormValues>({
+    resolver: standardSchemaResolver(schema),
+    defaultValues: { email: '', password: '' },
+  })
+
+  const { isSubmitting } = form.formState
+
+  async function onSubmit(values: FormValues) {
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.auth.signUp({
+        ...values,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      })
+      if (error) {
+        toast.error(error.message)
+        return
+      }
+      setSubmitted(true)
+    } catch {
+      toast.error('Something went wrong. Please try again.')
+    }
+  }
+
+  if (submitted) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        Check your email for a confirmation link to finish signing up.
+      </p>
+    )
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <fieldset disabled={isSubmitting} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input type="email" autoComplete="email" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input type="password" autoComplete="new-password" {...field} />
+                </FormControl>
+                <FormDescription>Minimum 8 characters.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="w-full">
+            {isSubmitting ? 'Creating account…' : 'Create account'}
+          </Button>
+        </fieldset>
+      </form>
+    </Form>
+  )
+}
