@@ -14,8 +14,12 @@ export default function HomePage() {
         </p>
       </div>
       <div className="flex gap-3">
-        <Button render={<Link href="/login">Log in</Link>} />
-        <Button variant="outline" render={<Link href="/signup">Sign up</Link>} />
+        <Button nativeButton={false} render={<Link href="/login">Log in</Link>} />
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={<Link href="/signup">Sign up</Link>}
+        />
       </div>
     </main>
   )
