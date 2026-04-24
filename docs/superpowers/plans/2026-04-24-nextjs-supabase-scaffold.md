@@ -11,6 +11,7 @@
 **Working directory:** `/Users/paulbuttle/Development/scaffold` — already git-initialized on `main`. `.gitignore` and spec committed in `7189f0e`.
 
 **Conventions used throughout:**
+
 - All file paths are absolute or relative to the scaffold root.
 - All `pnpm` commands run from the scaffold root.
 - Commit after every task. Never batch multiple tasks into one commit.
@@ -21,6 +22,7 @@
 ## Task 1: Project foundation — package.json, README skeleton, extended .gitignore
 
 **Files:**
+
 - Modify: `.gitignore`
 - Create: `package.json`
 - Create: `README.md`
@@ -132,6 +134,7 @@ git commit -m "chore: scaffold foundation — package.json, .gitignore, README s
 ## Task 2: TypeScript + Next.js core install and config
 
 **Files:**
+
 - Create: `tsconfig.json`
 - Create: `next.config.ts`
 - Create: `next-env.d.ts` (auto-generated, gitignored)
@@ -213,6 +216,7 @@ git commit -m "chore: add Next.js 16 + TypeScript 6 with strict config"
 ## Task 3: Tailwind v4 + PostCSS + globals.css
 
 **Files:**
+
 - Create: `postcss.config.mjs`
 - Create: `app/globals.css`
 - Create: `app/layout.tsx` (minimal — expanded in Task 13)
@@ -239,7 +243,7 @@ export default config
 - [ ] **Step 3.3: Create `app/globals.css` with `@theme` tokens**
 
 ```css
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   /* Typography */
@@ -289,11 +293,7 @@ export const metadata: Metadata = {
   description: 'Next.js + Supabase scaffold',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
@@ -338,6 +338,7 @@ git commit -m "chore: add Tailwind v4 CSS-first + minimal app shell"
 ## Task 4: ESLint flat config + Prettier
 
 **Files:**
+
 - Create: `eslint.config.mjs`
 - Create: `.prettierrc`
 - Create: `.prettierignore`
@@ -432,6 +433,7 @@ git commit -m "chore: add ESLint flat config + Prettier + Tailwind plugins"
 ## Task 5: Vitest + React Testing Library + smoke test
 
 **Files:**
+
 - Create: `vitest.config.ts`
 - Create: `vitest.setup.ts`
 - Create: `tests/example.test.tsx`
@@ -522,6 +524,7 @@ git commit -m "chore: add Vitest + RTL with smoke test"
 ## Task 6: Initialize shadcn/ui + baseline components
 
 **Files (created by shadcn):**
+
 - Create: `components.json`
 - Create: `lib/utils.ts`
 - Create: `components/ui/button.tsx`
@@ -539,11 +542,13 @@ pnpm dlx shadcn@latest init -d
 ```
 
 The `-d` flag accepts defaults. When prompted, ensure:
+
 - Style: `default`
 - Base color: `neutral` (or your preference — scaffold stays neutral)
 - CSS variables: yes
 
 Expected outputs:
+
 - `components.json` is created at repo root
 - `lib/utils.ts` is created with the `cn()` helper
 - `app/globals.css` is modified with shadcn's `:root` / `.dark` CSS variable blocks and `@theme inline` layer
@@ -597,6 +602,7 @@ git commit -m "chore: initialize shadcn/ui with button, input, label, card, sonn
 ## Task 7: Env validation module with TDD
 
 **Files:**
+
 - Create: `tests/lib/env.test.ts`
 - Create: `lib/env.ts`
 - Create: `.env.example`
@@ -677,9 +683,7 @@ const serverSchema = z.object({
 })
 
 function formatError(error: z.ZodError) {
-  const issues = error.issues
-    .map((i) => `  - ${i.path.join('.')}: ${i.message}`)
-    .join('\n')
+  const issues = error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n')
   return `Invalid environment variables:\n${issues}\n\nSee .env.example.`
 }
 
@@ -747,6 +751,7 @@ git commit -m "feat: add zod-validated env module with tests"
 ## Task 8: Supabase browser client
 
 **Files:**
+
 - Create: `lib/supabase/client.ts`
 
 - [ ] **Step 8.1: Install Supabase SDKs**
@@ -762,10 +767,7 @@ import { createBrowserClient } from '@supabase/ssr'
 import { env } from '@/lib/env'
 
 export function createClient() {
-  return createBrowserClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  )
+  return createBrowserClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
 }
 ```
 
@@ -789,6 +791,7 @@ git commit -m "feat: add Supabase browser client"
 ## Task 9: Supabase server client
 
 **Files:**
+
 - Create: `lib/supabase/server.ts`
 
 - [ ] **Step 9.1: Create `lib/supabase/server.ts`**
@@ -801,27 +804,21 @@ import { env } from '@/lib/env'
 export async function createClient() {
   const cookieStore = await cookies()
 
-  return createServerClient(
-    env.NEXT_PUBLIC_SUPABASE_URL,
-    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll()
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options),
-            )
-          } catch {
-            // Called from a Server Component — cookies() is read-only there.
-            // Middleware refreshes cookies; this branch is an expected no-op.
-          }
-        },
+  return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll()
+      },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+        } catch {
+          // Called from a Server Component — cookies() is read-only there.
+          // Middleware refreshes cookies; this branch is an expected no-op.
+        }
       },
     },
-  )
+  })
 }
 ```
 
@@ -847,6 +844,7 @@ git commit -m "feat: add Supabase server client for RSC/actions/handlers"
 ## Task 10: Supabase middleware client + root middleware.ts
 
 **Files:**
+
 - Create: `lib/supabase/middleware.ts`
 - Create: `middleware.ts` (at repo root)
 
@@ -869,9 +867,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value),
-          )
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
@@ -934,6 +930,7 @@ git commit -m "feat: add Supabase session middleware"
 ## Task 11: Database types placeholder
 
 **Files:**
+
 - Create: `lib/types/database.ts`
 
 - [ ] **Step 11.1: Create `lib/types/database.ts`**
@@ -977,6 +974,7 @@ git commit -m "chore: add database types placeholder"
 ## Task 12: next-themes + theme provider
 
 **Files:**
+
 - Create: `components/theme-provider.tsx`
 
 - [ ] **Step 12.1: Install next-themes**
@@ -993,10 +991,7 @@ pnpm add next-themes
 import { ThemeProvider as NextThemesProvider } from 'next-themes'
 import type { ComponentProps } from 'react'
 
-export function ThemeProvider({
-  children,
-  ...props
-}: ComponentProps<typeof NextThemesProvider>) {
+export function ThemeProvider({ children, ...props }: ComponentProps<typeof NextThemesProvider>) {
   return <NextThemesProvider {...props}>{children}</NextThemesProvider>
 }
 ```
@@ -1013,6 +1008,7 @@ git commit -m "feat: add next-themes ThemeProvider"
 ## Task 13: Root layout + landing page with proper UI
 
 **Files:**
+
 - Modify: `app/layout.tsx`
 - Modify: `app/page.tsx`
 
@@ -1040,11 +1036,7 @@ export const metadata: Metadata = {
   description: 'Next.js + Supabase scaffold',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
@@ -1077,8 +1069,8 @@ export default function HomePage() {
           Next.js + Supabase Scaffold
         </h1>
         <p className="text-muted-foreground mt-4 text-lg">
-          A pristine starting point. Authentication, type-safe environment variables, and
-          a component kit — wired up and ready to build on.
+          A pristine starting point. Authentication, type-safe environment variables, and a
+          component kit — wired up and ready to build on.
         </p>
       </div>
       <div className="flex gap-3">
@@ -1136,6 +1128,7 @@ git commit -m "feat: build root layout with theme provider and landing page"
 ## Task 14: (auth) layout + login page + login form
 
 **Files:**
+
 - Create: `app/(auth)/layout.tsx`
 - Create: `app/(auth)/login/page.tsx`
 - Create: `components/auth/login-form.tsx`
@@ -1143,11 +1136,7 @@ git commit -m "feat: build root layout with theme provider and landing page"
 - [ ] **Step 14.1: Create `app/(auth)/layout.tsx`**
 
 ```tsx
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm">{children}</div>
@@ -1304,6 +1293,7 @@ git commit -m "feat: add (auth) layout, login page, and login form"
 ## Task 15: Signup page + signup form
 
 **Files:**
+
 - Create: `app/(auth)/signup/page.tsx`
 - Create: `components/auth/signup-form.tsx`
 
@@ -1457,6 +1447,7 @@ git commit -m "feat: add signup page and form"
 ## Task 16: (app) layout guard + dashboard page
 
 **Files:**
+
 - Create: `app/(app)/layout.tsx`
 - Create: `app/(app)/dashboard/page.tsx`
 
@@ -1466,11 +1457,7 @@ git commit -m "feat: add signup page and form"
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
-export default async function AppLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
   const {
     data: { user },
@@ -1536,6 +1523,7 @@ git commit -m "feat: add (app) layout guard and dashboard page"
 ## Task 17: Logout button + /auth/signout route
 
 **Files:**
+
 - Create: `components/auth/logout-button.tsx`
 - Create: `app/auth/signout/route.ts`
 - Modify: `app/(app)/dashboard/page.tsx` (restore the LogoutButton)
@@ -1597,6 +1585,7 @@ git commit -m "feat: add logout button and /auth/signout POST handler"
 ## Task 18: /auth/callback route
 
 **Files:**
+
 - Create: `app/auth/callback/route.ts`
 
 - [ ] **Step 18.1: Create `app/auth/callback/route.ts`**
@@ -1643,6 +1632,7 @@ git commit -m "feat: add /auth/callback route for email confirm and OAuth"
 ## Task 19: .vscode/ editor config
 
 **Files:**
+
 - Create: `.vscode/settings.json`
 - Create: `.vscode/extensions.json`
 
@@ -1688,6 +1678,7 @@ git commit -m "chore: add .vscode config with format-on-save and recommended ext
 ## Task 20: Pre-commit hooks with simple-git-hooks + lint-staged
 
 **Files:**
+
 - Modify: `package.json` (add hook config)
 
 - [ ] **Step 20.1: Install deps**
@@ -1749,6 +1740,7 @@ git commit -m "chore: add simple-git-hooks + lint-staged pre-commit"
 ## Task 21: Finalize README
 
 **Files:**
+
 - Modify: `README.md`
 
 - [ ] **Step 21.1: Replace `README.md` with full content**
@@ -1844,19 +1836,19 @@ Always use `getUser()` for auth decisions, never `getSession()`. `getUser()` ver
 
 ## Scripts
 
-| Command | Does |
-|---|---|
-| `pnpm dev` | Dev server with Turbopack |
-| `pnpm build` | Production build |
-| `pnpm start` | Production server |
-| `pnpm lint` | ESLint (warnings fail) |
-| `pnpm lint:fix` | ESLint with autofix |
-| `pnpm format` | Prettier write |
-| `pnpm format:check` | Prettier check |
-| `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm test` | Vitest watch |
-| `pnpm test:ui` | Vitest UI |
-| `pnpm db:types` | Regenerate Supabase types |
+| Command             | Does                      |
+| ------------------- | ------------------------- |
+| `pnpm dev`          | Dev server with Turbopack |
+| `pnpm build`        | Production build          |
+| `pnpm start`        | Production server         |
+| `pnpm lint`         | ESLint (warnings fail)    |
+| `pnpm lint:fix`     | ESLint with autofix       |
+| `pnpm format`       | Prettier write            |
+| `pnpm format:check` | Prettier check            |
+| `pnpm typecheck`    | `tsc --noEmit`            |
+| `pnpm test`         | Vitest watch              |
+| `pnpm test:ui`      | Vitest UI                 |
+| `pnpm db:types`     | Regenerate Supabase types |
 
 ## Using this scaffold
 

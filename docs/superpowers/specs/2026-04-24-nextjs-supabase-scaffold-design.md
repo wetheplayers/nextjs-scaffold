@@ -22,23 +22,23 @@ These are deferred to per-project decisions.
 
 ## Tech stack
 
-| Component | Version | Role |
-|---|---|---|
-| Next.js | 16.2.4 | App Router, Turbopack dev, React compiler |
-| React | 19.2.5 | UI |
-| TypeScript | 6.0.3 | Strict mode + `noUncheckedIndexedAccess` |
-| Tailwind CSS | 4.2.4 | CSS-first config via `@theme` |
-| shadcn/ui | latest | Copy-paste component primitives |
-| @supabase/ssr | 0.10.2 | Cookie-aware Supabase clients for Next.js |
-| @supabase/supabase-js | 2.104.1 | Core Supabase SDK |
-| react-hook-form | latest | Form state (required by shadcn's Form component) |
-| zod | latest | Env validation + form schema |
-| @hookform/resolvers | latest | Bridge RHF ↔ zod |
-| next-themes | latest | Dark mode |
-| Vitest + React Testing Library | latest | Unit/component tests |
-| ESLint (flat) + Prettier | latest | Lint + format |
-| simple-git-hooks + lint-staged | latest | Pre-commit gate |
-| pnpm | — | Package manager |
+| Component                      | Version | Role                                             |
+| ------------------------------ | ------- | ------------------------------------------------ |
+| Next.js                        | 16.2.4  | App Router, Turbopack dev, React compiler        |
+| React                          | 19.2.5  | UI                                               |
+| TypeScript                     | 6.0.3   | Strict mode + `noUncheckedIndexedAccess`         |
+| Tailwind CSS                   | 4.2.4   | CSS-first config via `@theme`                    |
+| shadcn/ui                      | latest  | Copy-paste component primitives                  |
+| @supabase/ssr                  | 0.10.2  | Cookie-aware Supabase clients for Next.js        |
+| @supabase/supabase-js          | 2.104.1 | Core Supabase SDK                                |
+| react-hook-form                | latest  | Form state (required by shadcn's Form component) |
+| zod                            | latest  | Env validation + form schema                     |
+| @hookform/resolvers            | latest  | Bridge RHF ↔ zod                                 |
+| next-themes                    | latest  | Dark mode                                        |
+| Vitest + React Testing Library | latest  | Unit/component tests                             |
+| ESLint (flat) + Prettier       | latest  | Lint + format                                    |
+| simple-git-hooks + lint-staged | latest  | Pre-commit gate                                  |
+| pnpm                           | —       | Package manager                                  |
 
 ## Architecture
 
@@ -46,11 +46,11 @@ Single Next.js App Router application. Rendering defaults to server components; 
 
 Supabase is accessed through three distinct clients, split by execution context. This split is enforced by file location, not discipline:
 
-| File | Client | Used by | Cookie handling |
-|---|---|---|---|
-| `lib/supabase/client.ts` | `createBrowserClient` | Client components | `document.cookie` |
-| `lib/supabase/server.ts` | `createServerClient` | RSC, server actions, route handlers | `cookies()` from `next/headers` |
-| `lib/supabase/middleware.ts` | `createServerClient` (special) | Root `middleware.ts` only | Request/response pair, mutates response cookies |
+| File                         | Client                         | Used by                             | Cookie handling                                 |
+| ---------------------------- | ------------------------------ | ----------------------------------- | ----------------------------------------------- |
+| `lib/supabase/client.ts`     | `createBrowserClient`          | Client components                   | `document.cookie`                               |
+| `lib/supabase/server.ts`     | `createServerClient`           | RSC, server actions, route handlers | `cookies()` from `next/headers`                 |
+| `lib/supabase/middleware.ts` | `createServerClient` (special) | Root `middleware.ts` only           | Request/response pair, mutates response cookies |
 
 Root `middleware.ts` is a thin delegator that calls `updateSession(request)` from `lib/supabase/middleware.ts` on every request. This refreshes the access token before it expires, preventing silent session drop-off on long visits.
 
@@ -135,7 +135,9 @@ export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)
 `app/(app)/layout.tsx` is the single protection point for all authenticated pages:
 
 ```ts
-const { data: { user } } = await supabase.auth.getUser()
+const {
+  data: { user },
+} = await supabase.auth.getUser()
 if (!user) redirect('/login')
 ```
 
@@ -221,7 +223,7 @@ Dark mode via `next-themes` with `class` strategy. `<ThemeProvider>` mounts in r
   "typecheck": "tsc --noEmit",
   "test": "vitest",
   "test:ui": "vitest --ui",
-  "db:types": "supabase gen types typescript --linked > lib/types/database.ts"
+  "db:types": "supabase gen types typescript --linked > lib/types/database.ts",
 }
 ```
 
