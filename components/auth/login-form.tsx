@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema'
@@ -28,60 +27,63 @@ type FormValues = z.infer<typeof schema>
 
 export function LoginForm() {
   const router = useRouter()
-  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<FormValues>({
     resolver: standardSchemaResolver(schema),
     defaultValues: { email: '', password: '' },
   })
 
+  const { isSubmitting } = form.formState
+
   async function onSubmit(values: FormValues) {
-    setIsSubmitting(true)
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInWithPassword(values)
-    setIsSubmitting(false)
-
-    if (error) {
-      toast.error(error.message)
-      return
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.auth.signInWithPassword(values)
+      if (error) {
+        toast.error(error.message)
+        return
+      }
+      router.push('/dashboard')
+      router.refresh()
+    } catch {
+      toast.error('Something went wrong. Please try again.')
     }
-
-    router.push('/dashboard')
-    router.refresh()
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input type="email" autoComplete="email" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <Input type="password" autoComplete="current-password" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? 'Signing in…' : 'Sign in'}
-        </Button>
+        <fieldset disabled={isSubmitting} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input type="email" autoComplete="email" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input type="password" autoComplete="current-password" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="w-full">
+            {isSubmitting ? 'Signing in…' : 'Sign in'}
+          </Button>
+        </fieldset>
       </form>
     </Form>
   )
