@@ -4,11 +4,11 @@ A pristine starting point for Next.js 16 + Supabase applications. Authentication
 
 ## Stack
 
-- **Next.js 16** (App Router, Turbopack dev)
-- **React 19.2** with the new compiler
+- **Next.js 16** (App Router, Turbopack dev, `proxy.ts` middleware convention)
+- **React 19.2**
 - **TypeScript 6** (strict + `noUncheckedIndexedAccess`)
 - **Tailwind CSS v4** (CSS-first config)
-- **shadcn/ui** for accessible component primitives
+- **shadcn/ui** (Base Nova style, built on `@base-ui/react`)
 - **Supabase** for auth and database (via `@supabase/ssr`)
 - **Vitest + React Testing Library** for tests
 - **ESLint flat config + Prettier** for lint/format
@@ -16,6 +16,8 @@ A pristine starting point for Next.js 16 + Supabase applications. Authentication
 - **pnpm** as package manager
 
 ## Quick start
+
+Requires Node.js 22+ and pnpm 9+ (Corepack will pick up the pinned `pnpm@9.15.9` automatically).
 
 ```bash
 pnpm install
@@ -38,10 +40,10 @@ Env vars are validated at boot via `lib/env.ts`. Missing or malformed values fai
 
 ## Database types
 
-After linking a Supabase project:
+Install the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (Homebrew, npm global, or direct binary), then:
 
 ```bash
-pnpm dlx supabase link --project-ref <your-project-ref>
+supabase link --project-ref <your-project-ref>
 pnpm db:types
 ```
 
@@ -71,7 +73,7 @@ lib/
 ├── utils.ts             # cn() helper
 └── types/database.ts    # Supabase-generated types
 
-proxy.ts                 # root — delegates to lib/supabase/middleware.ts
+proxy.ts                 # Next 16 middleware entry — delegates to lib/supabase/middleware.ts
 tests/                   # Vitest + RTL tests
 ```
 
