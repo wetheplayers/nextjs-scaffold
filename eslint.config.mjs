@@ -4,6 +4,8 @@ import tailwind from 'eslint-plugin-tailwindcss'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 
 const config = [
+  // Surface eslint-disable comments that no longer suppress anything.
+  { linterOptions: { reportUnusedDisableDirectives: 'warn' } },
   // next/core-web-vitals already registers jsx-a11y, react, react-hooks, @next/next plugins.
   ...nextCoreWebVitals,
   // next/typescript adds typescript-eslint recommended rules on top.
