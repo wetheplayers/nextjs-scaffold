@@ -44,7 +44,7 @@ export function SignupForm() {
   async function onSubmit(values: FormValues) {
     try {
       const supabase = createClient()
-      const { data, error } = await supabase.auth.signUp({
+      const { error } = await supabase.auth.signUp({
         ...values,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
@@ -52,13 +52,6 @@ export function SignupForm() {
       })
       if (error) {
         toast.error(error.message)
-        return
-      }
-      // Supabase returns { user: null, error: null } when the email is already
-      // registered and confirmed — no confirmation email is sent. Treat as an error
-      // so the user isn't left waiting for a mail that will never arrive.
-      if (!data.user) {
-        toast.error('An account with this email already exists. Try logging in.')
         return
       }
       setSubmitted(true)

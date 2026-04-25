@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 // Only accept relative same-origin paths. Rejects protocol-relative (//evil.com)
 // and absolute-URL (https://evil.com) inputs that `new URL(next, request.url)`
 // would otherwise resolve to an off-origin redirect.
-function safeRedirectPath(raw: string | null): string {
+export function safeRedirectPath(raw: string | null): string {
   if (!raw) return '/dashboard'
   return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/dashboard'
 }

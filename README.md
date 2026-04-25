@@ -36,7 +36,7 @@ Copy `.env.example` to `.env.local` and fill in:
 
 Find these in the Supabase dashboard under **Project Settings → API**.
 
-Env vars are validated at boot via `lib/env.ts`. Missing or malformed values fail with a readable error; always import from `@/lib/env`, never `process.env` directly.
+Env vars are validated at module load via two files: `lib/env/client.ts` (exports `clientEnv` with `NEXT_PUBLIC_*` vars — safe to import anywhere) and `lib/env/server.ts` (exports `serverEnv` with server secrets — `import 'server-only'` blocks it from client bundles at build time). Missing or malformed values fail with a readable error; never read `process.env` directly. See [`docs/guides/environment.md`](docs/guides/environment.md) for detail.
 
 ## Database types
 
@@ -69,7 +69,9 @@ lib/
 │   ├── client.ts        # browser client — for client components
 │   ├── server.ts        # server client — for RSC / actions / handlers
 │   └── middleware.ts    # session refresh helper
-├── env.ts               # zod-validated environment
+├── env/
+│   ├── client.ts        # NEXT_PUBLIC_* vars — safe anywhere
+│   └── server.ts        # server secrets — server-only boundary
 ├── utils.ts             # cn() helper
 └── types/database.ts    # Supabase-generated types
 
@@ -124,10 +126,11 @@ Do not use git submodule / upstream merge — scaffolds diverge within a few com
 
 - Database schema / migrations — design per project
 - OAuth providers — callback route is generic, add providers per project
-- CI workflows — depends on deployment target
 - Analytics, error tracking, feature flags — product-stage decisions
 - State management, API abstraction (tRPC), i18n — opt in per project
 - End-to-end tests (Playwright) — add when needed
 - Storybook — add when needed
+
+A generic `.github/workflows/ci.yml` _is_ included (typecheck + lint + format:check + tests + build, on Node 22). It runs out of the box; deployment-platform specifics (Vercel, Cloudflare, etc.) layer on top per project — see [`docs/guides/deployment.md`](docs/guides/deployment.md).
 
 See [`docs/superpowers/specs/2026-04-24-nextjs-supabase-scaffold-design.md`](docs/superpowers/specs/2026-04-24-nextjs-supabase-scaffold-design.md) for full design rationale.

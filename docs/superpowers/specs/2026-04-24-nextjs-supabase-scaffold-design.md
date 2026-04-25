@@ -4,6 +4,13 @@
 **Status:** Approved — pending plan
 **Author:** Paul Buttle (with Claude)
 
+> **TLDR — you probably don't need to read this.** This is a frozen design document
+> from when the scaffold was first built. The current state of the code is the
+> source of truth; the living docs are in `docs/architecture/`, `docs/guides/`,
+> `docs/decisions/` (ADRs), and `docs/reference/`. Read this only if you want the
+> historical reasoning behind a choice, or are recovering "why did we do it this
+> way?" context that's no longer obvious from the code.
+
 ## Goal
 
 Produce a pristine, reusable scaffold for building Next.js + Supabase applications. The scaffold is a snapshot starting point, not a living dependency. It should contain every integration point a real app needs (auth, env validation, styling, testing) wired correctly, with zero product-specific opinions baked in.
